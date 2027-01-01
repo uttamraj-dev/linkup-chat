@@ -1,0 +1,12 @@
+name = "linkup-chat"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "linkup-chat"
+database_id = "YOUR_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "linkup-files"
