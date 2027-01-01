@@ -17,3 +17,13 @@ await request(users[0],'signal?room='+room,{to:users[1].id,kind:'offer',payload:
 s=await request(users[1],'sync?room='+room);assert.equal(s.signals.length,1);await request(users[1],'ack?room='+room,{ids:[s.signals[0].id]});
 assert.equal((await request(users[1],'sync?room='+room)).signals.length,0);
 console.log('PASS: create/join, membership enforcement, message/presence sync, upload/download, signaling/ack');
+// Membership is room-scoped: only joined users receive names and presence.
+const outsider={id:crypto.randomUUID(),token:crypto.randomUUID()};
+await request(outsider,'sync?room='+room,undefined,403);
+const third=await request(outsider,'room',{create:true,roomName:'Other',name:'Other member',kind:'group'});
+const roster=await request(users[0],'sync?room='+room);
+assert.deepEqual(new Set(roster.members.map(x=>x.name)),new Set(['Alice','Bob']));
+assert(roster.members.every(x=>Object.keys(x).sort().join(',')==='id,name,seen'));
+const otherRoster=await request(outsider,'sync?room='+third.id);
+assert.deepEqual(otherRoster.members.map(x=>x.name),['Other member']);
+console.log('PASS: member roster is room-scoped and exposes no credential tokens');
